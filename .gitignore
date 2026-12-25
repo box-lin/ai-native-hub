@@ -1,0 +1,30 @@
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+*.tsbuildinfo
+
+# Python / uv
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Local artifacts & logs
+*.log
+tmp/

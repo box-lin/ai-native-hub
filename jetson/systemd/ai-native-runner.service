@@ -1,0 +1,18 @@
+[Unit]
+Description=AI-Native Hub Air-Gapped Docker Kata Runner Daemon
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ai-native-hub/jetson
+EnvironmentFile=%h/ai-native-hub/jetson/.env
+ExecStart=%h/.local/bin/uv run python -m runner.daemon
+Restart=always
+RestartSec=5
+MemoryMax=512M
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

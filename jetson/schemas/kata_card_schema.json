@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SynthesizedCard",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slug",
+    "quadrant",
+    "title",
+    "summary",
+    "enterprise_score",
+    "why_enterprise",
+    "core_workflow",
+    "stack_translation",
+    "skill_draft",
+    "kata"
+  ],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "quadrant": {
+      "type": "string",
+      "enum": [
+        "design_specs",
+        "frontend_angular",
+        "backend_services",
+        "database_sql",
+        "testing_evals",
+        "standards_harness"
+      ]
+    },
+    "title": { "type": "string" },
+    "summary": { "type": "string" },
+    "enterprise_score": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "why_enterprise": { "type": "string" },
+    "core_workflow": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "items": { "type": "string" }
+    },
+    "stack_translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["angular", "go", "kotlin", "python"],
+      "properties": {
+        "angular": { "type": "string" },
+        "go": { "type": "string" },
+        "kotlin": { "type": "string" },
+        "python": { "type": "string" }
+      }
+    },
+    "skill_draft": { "type": "string" },
+    "kata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "duration_minutes",
+        "sandbox_mode",
+        "language",
+        "scenario",
+        "constraints",
+        "starter_files",
+        "verification_suite"
+      ],
+      "properties": {
+        "title": { "type": "string" },
+        "duration_minutes": { "type": "integer", "minimum": 5, "maximum": 45 },
+        "sandbox_mode": {
+          "type": "string",
+          "enum": ["spec_review", "browser_pglite", "jetson_runner"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["angular", "go", "kotlin", "python", "sql"]
+        },
+        "scenario": { "type": "string" },
+        "constraints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "starter_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "content"],
+            "properties": {
+              "path": { "type": "string" },
+              "content": { "type": "string" }
+            }
+          }
+        },
+        "verification_suite": {
+          "type": "object",
+          "properties": {
+            "rubric": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "test_command": { "type": "string" },
+            "assertion_sql": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

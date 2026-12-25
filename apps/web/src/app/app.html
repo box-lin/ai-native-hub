@@ -1,0 +1,174 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">▲</span>
+      <div>
+        <h1>AI-Native Hub</h1>
+        <p class="subtitle">Angular 20 · Go · Kotlin · Python · Postgres</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span
+        class="status-pill"
+        [class.live]="hubData.connectionMode() === 'supabase'"
+      >
+        <span class="dot"></span>
+        {{ hubData.connectionMode() === 'supabase' ? 'Supabase Live' : 'Seed Deck' }}
+      </span>
+      <span class="stat-pill">{{ hubData.adoptedCount() }} Adopted</span>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="showSettings.set(true)">
+        Settings
+      </button>
+    </div>
+  </header>
+
+  @if (hubData.notice()) {
+    <div class="notice-banner">{{ hubData.notice() }}</div>
+  }
+
+  <section class="radar-strip" aria-label="Engineering quadrants">
+    <button
+      type="button"
+      class="quadrant-pill"
+      [class.active]="hubData.selectedQuadrant() === 'all'"
+      (click)="selectQuadrant('all')"
+    >
+      All Quadrants <span class="pill-count">{{ countFor('all') }}</span>
+    </button>
+    @for (q of quadrants; track q.id) {
+      <button
+        type="button"
+        class="quadrant-pill"
+        [class.active]="hubData.selectedQuadrant() === q.id"
+        (click)="selectQuadrant(q.id)"
+      >
+        <span class="q-dot" [style.background]="q.accent"></span>
+        {{ q.shortLabel }}
+        <span class="pill-count">{{ countFor(q.id) }}</span>
+      </button>
+    }
+  </section>
+
+  <section class="filter-bar">
+    <div class="status-filters">
+      @for (s of statuses; track s.key) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="hubData.statusFilter() === s.key"
+          (click)="selectStatus(s.key)"
+        >
+          {{ s.label }}
+        </button>
+      }
+    </div>
+    <input
+      type="search"
+      class="search-input"
+      placeholder="Filter workflows, sources..."
+      [ngModel]="hubData.searchQuery()"
+      (ngModelChange)="onSearchChange($event)"
+    />
+  </section>
+
+  <main class="card-grid">
+    @if (hubData.filteredCards().length === 0) {
+      <div class="empty-state">
+        <p>No workflow cards match your current filters.</p>
+        <button type="button" class="btn btn-secondary" (click)="selectQuadrant('all'); selectStatus('all'); onSearchChange('')">
+          Clear Filters
+        </button>
+      </div>
+    }
+
+    @for (card of hubData.filteredCards(); track card.id) {
+      <article class="workflow-card">
+        <div class="card-top">
+          <div class="card-meta">
+            <span class="badge-quadrant" [style.borderColor]="quadrantMap[card.quadrant].accent">
+              <span class="q-dot" [style.background]="quadrantMap[card.quadrant].accent"></span>
+              {{ quadrantMap[card.quadrant].label }}
+            </span>
+            <span class="badge-status" [class]="card.status">{{ card.status }}</span>
+          </div>
+
+          <div class="enterprise-meter" [title]="'Enterprise viability: ' + card.enterpriseScore + '/5'">
+            @for (bar of enterpriseBars; track bar) {
+              <span class="meter-bar" [class.filled]="bar <= card.enterpriseScore"></span>
+            }
+          </div>
+        </div>
+
+        <h2 class="card-title">{{ card.title }}</h2>
+        <p class="card-summary">{{ card.summary }}</p>
+
+        <div class="why-box">
+          <strong>Why it survives large monorepos:</strong> {{ card.whyEnterprise }}
+        </div>
+
+        <ol class="workflow-steps">
+          @for (step of card.coreWorkflow; track step) {
+            <li>{{ step }}</li>
+          }
+        </ol>
+
+        <div class="stack-box">
+          <div class="stack-tabs" role="tablist">
+            @for (st of stacks; track st.key) {
+              <button
+                type="button"
+                role="tab"
+                class="stack-tab"
+                [class.active]="getStackForCard(card.id) === st.key"
+                (click)="setStackForCard(card.id, st.key)"
+              >
+                {{ st.label }}
+              </button>
+            }
+          </div>
+          <p class="stack-content">{{ card.stackTranslation[getStackForCard(card.id)] }}</p>
+        </div>
+
+        <footer class="card-footer">
+          <a class="source-link" [href]="card.sourceUrl" target="_blank" rel="noopener noreferrer">
+            {{ card.sourceName }} &nearr;
+          </a>
+          <div class="card-actions">
+            @if (hasKata(card.id)) {
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openKata(card)">
+                Launch 15m Kata
+              </button>
+            }
+            <button type="button" class="btn btn-primary btn-sm" (click)="activeAdoptCard.set(card)">
+              Adopt to Arsenal
+            </button>
+          </div>
+        </footer>
+      </article>
+    }
+  </main>
+</div>
+
+@if (showSettings()) {
+  <app-settings-modal (close)="showSettings.set(false)" />
+}
+
+@if (activeKataCard(); as kCard) {
+  @if (activeKata(); as k) {
+    <app-kata-workbench
+      [card]="kCard"
+      [kata]="k"
+      (close)="activeKataCard.set(null)"
+      (adopt)="openAdoptFromKata($event)"
+    />
+  }
+}
+
+@if (activeAdoptCard(); as aCard) {
+  <app-arsenal-modal
+    [card]="aCard"
+    (close)="activeAdoptCard.set(null)"
+    (openSettings)="openSettingsFromAdopt()"
+  />
+}

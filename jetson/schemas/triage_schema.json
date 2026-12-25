@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TriageResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "is_actionable_workflow",
+    "triage_score",
+    "quadrant",
+    "triage_reason",
+    "core_mechanism"
+  ],
+  "properties": {
+    "is_actionable_workflow": {
+      "type": "boolean",
+      "description": "True only if the article describes a concrete, repeatable software engineering workflow using AI."
+    },
+    "triage_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Signal-to-noise score. 8-10 reserved for deep engineering workflows applicable to large codebases."
+    },
+    "quadrant": {
+      "type": "string",
+      "enum": [
+        "design_specs",
+        "frontend_angular",
+        "backend_services",
+        "database_sql",
+        "testing_evals",
+        "standards_harness"
+      ]
+    },
+    "triage_reason": {
+      "type": "string",
+      "description": "One concise sentence explaining why this item was scored as it was."
+    },
+    "core_mechanism": {
+      "type": "string",
+      "description": "The underlying engineering mechanism stripped of hype or framework branding."
+    }
+  }
+}
